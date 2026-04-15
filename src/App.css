@@ -150,6 +150,7 @@ canvas {
   height: 100%;
   display: block;
   background: #000;
+  touch-action: none;
 }
 
 .win-panel,

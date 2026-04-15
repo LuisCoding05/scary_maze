@@ -37,6 +37,7 @@ export default function useMaze(canvasRef, level, enabled) {
   const [failed, setFailed] = useState(false)
   const [flash, setFlash] = useState(false)
   const [playerPosition, setPlayerPosition] = useState(level.start)
+  const [hasMoved, setHasMoved] = useState(false)
   const resetTimeout = useRef(null)
 
   const resetLevel = useCallback(() => {
@@ -44,6 +45,7 @@ export default function useMaze(canvasRef, level, enabled) {
     setFlash(false)
     setHasWon(false)
     setFailed(false)
+    setHasMoved(false)
   }, [level])
 
   useEffect(() => {
@@ -59,10 +61,16 @@ export default function useMaze(canvasRef, level, enabled) {
 
     const handleMove = (event) => {
       if (!enabled || hasWon || failed) return
+      event.preventDefault()
       const point = getCanvasCoords(event, canvas)
       const width = canvas.width
       const height = canvas.height
       const normalizedPoint = { x: point.x / width, y: point.y / height }
+      if (!hasMoved) {
+        setPlayerPosition(normalizedPoint)
+        setHasMoved(true)
+        return
+      }
       const walls = level.walls.map((wall) => scaleRect(wall, width, height))
       const isOutside = isOutsideBounds(point, width, height)
       const hitWall = walls.some((wall) => pointCollidesWall(point, wall))
@@ -91,7 +99,7 @@ export default function useMaze(canvasRef, level, enabled) {
         globalThis.clearTimeout(resetTimeout.current)
       }
     }
-  }, [canvasRef, enabled, failed, hasWon, level, resetLevel])
+  }, [canvasRef, enabled, failed, hasWon, level, resetLevel, hasMoved])
 
   return {
     fails,
